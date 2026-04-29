@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+.pytest_cache/
+.tox/
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Service runtime artifacts
+service/laney.out.log
+service/laney.err.log
+service/*.log
+service/nssm.exe
+
+# Vendored binaries the user supplies (not redistributed by this repo)
+drivers/WinRing0x64.dll
+drivers/WinRing0x64.sys
+src/laney/static/htmx.min.js
+
+# Local secrets
+.env
+*.local

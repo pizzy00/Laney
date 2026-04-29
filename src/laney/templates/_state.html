@@ -1,0 +1,82 @@
+{% if not state.ok %}
+    <section class="card error">
+        <h2>Cannot read PCIe state</h2>
+        <p>{{ state.error }}</p>
+        <p class="muted">
+            See <code>drivers/README.md</code> for how to install the WinRing0
+            kernel driver, and <code>service/install_service.ps1</code> for the
+            service install. Both must run as Administrator the first time.
+        </p>
+    </section>
+{% else %}
+
+<section class="card">
+    <h2>Platform</h2>
+    <dl>
+        <dt>Detected</dt><dd>{{ state.platform.name }}</dd>
+        <dt>Socket</dt><dd>{{ state.platform.socket }}</dd>
+        <dt>CPU lanes</dt><dd>{{ state.platform.cpu_lanes }} &times; PCIe {{ state.platform.cpu_gen }}</dd>
+        <dt>Chipset uplink</dt><dd>{{ state.platform.chipset_uplink }}</dd>
+        <dt>Chipset downstream</dt><dd>{{ state.platform.chipset_downstream_lanes }} lanes &mdash; {{ state.platform.chipset_downstream_notes }}</dd>
+        <dt>Probe time</dt><dd>{{ state.probe_seconds }} s</dd>
+    </dl>
+</section>
+
+<section class="card">
+    <h2>CPU-direct lanes &mdash; {{ state.cpu.lanes_used }} used / {{ state.platform.cpu_lanes }} total ({{ state.cpu.lanes_free }} free)</h2>
+    <div class="lane-bar">
+        {% set total_cells = state.platform.cpu_lanes %}
+        {% set used = state.cpu.lanes_used %}
+        {% for i in range(total_cells) %}
+            <span class="cell {% if i < used %}used{% else %}free{% endif %}"></span>
+        {% endfor %}
+    </div>
+    <table>
+        <thead><tr><th>Device</th><th>BDF</th><th>Width</th><th>Speed</th><th>ASPM</th></tr></thead>
+        <tbody>
+        {% for s in state.cpu.slots %}
+            <tr class="{% if s.downgraded_width or s.downgraded_speed %}flag{% endif %}">
+                <td>{{ s.description }}</td>
+                <td><code>{{ s.bdf }}</code></td>
+                <td>x{{ s.width }}{% if s.downgraded_width %} <span class="warn">(of x{{ s.cap_width }})</span>{% endif %}</td>
+                <td>{{ s.speed_name }}{% if s.downgraded_speed %} <span class="warn">(of {{ s.cap_speed_name }})</span>{% endif %}</td>
+                <td>{{ "L0s+L1" if s.aspm_enabled == 3 else ("L1" if s.aspm_enabled == 2 else ("L0s" if s.aspm_enabled == 1 else "off")) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Chipset uplink &mdash; saturation {{ "%.1f"|format(state.chipset.saturation) }}&times;</h2>
+    <p class="muted">
+        Saturation is sum of (downstream link width &times; speed) divided by uplink bandwidth.
+        Above 1.0 means heavy concurrent traffic will queue at the uplink.
+    </p>
+    <table>
+        <thead><tr><th>Device</th><th>BDF</th><th>Width</th><th>Speed</th></tr></thead>
+        <tbody>
+        {% for s in state.chipset.slots %}
+            <tr>
+                <td>{{ s.description }}</td>
+                <td><code>{{ s.bdf }}</code></td>
+                <td>x{{ s.width }}</td>
+                <td>{{ s.speed_name }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% if state.warnings %}
+<section class="card warnings">
+    <h2>Warnings</h2>
+    <ul>
+    {% for w in state.warnings %}
+        <li>{{ w }}</li>
+    {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% endif %}

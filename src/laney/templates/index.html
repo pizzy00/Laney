@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Laney</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Laney <span class="muted">— PCIe lane allocation</span></h1>
+        <p class="muted">
+            Refreshing every 5 s.
+            {% if state.driver_version %}WinRing0 driver {{ state.driver_version }}.{% endif %}
+        </p>
+    </header>
+
+    <main id="state"
+          hx-get="/fragment/state"
+          hx-trigger="every 5s"
+          hx-swap="innerHTML">
+        {% include "_state.html" %}
+    </main>
+
+    <footer>
+        <p class="muted">
+            <a href="/">Reload</a> &middot;
+            Laney v0.1 &middot;
+            Reachable on your LAN (default bind 0.0.0.0:8765)
+        </p>
+    </footer>
+</body>
+</html>
